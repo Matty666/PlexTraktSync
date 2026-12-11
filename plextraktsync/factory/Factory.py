@@ -134,10 +134,15 @@ class Factory:
 
     @cached_property
     def session(self):
-        from plextraktsync.factory.cache_session import CachedSession
+        from plextraktsync.factory.cache_session import CachedSession, TraktCache
+
+        backend_options = {"cache_name": self.config.cache_path}
+        empty_expiration = self.config.http_cache.empty_id_search_expiration if self.run_config.cache else None
+        if empty_expiration is not None:
+            backend_options = {"backend": TraktCache(self.config.cache_path, empty_expiration)}
 
         return CachedSession(
-            cache_name=self.config.cache_path,
+            **backend_options,
             # Plex sends "Cache-Control: no-cache" headers to requests we want to cache
             cache_control=False,
             urls_expire_after=self.urls_expire_after,

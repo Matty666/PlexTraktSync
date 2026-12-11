@@ -74,8 +74,15 @@ def sync(
         run_async(runner, walker=w, dry_run=config.dry_run)
 
     logger.info(
-        "Trakt ID lookup cache: hits=%d misses=%d empty_results=%d",
-        stats.hits,
-        stats.misses,
-        stats.empty_results,
+        "Trakt ID lookup cache: hits=%d misses=%d empty_results=%d rate_limited=%d",
+        stats.id_search.hits,
+        stats.id_search.misses,
+        stats.id_search.empty_results,
+        stats.id_search.rate_limited,
+    )
+    logger.info(
+        "Trakt season table cache: hits=%d misses=%d rate_limited=%d",
+        stats.season_tables.hits,
+        stats.season_tables.misses,
+        stats.season_tables.rate_limited,
     )

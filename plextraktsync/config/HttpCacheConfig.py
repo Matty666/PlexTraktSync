@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -21,7 +21,8 @@ class HttpCacheConfig:
     Http Cache config dataclass
     """
 
-    policy: ExpirationPatterns
+    policy: ExpirationPatterns = field(default_factory=dict)
+    empty_id_search_ttl: str | int | None = None
 
     # Special values for expiry patterns
     expire_constants = {
@@ -142,16 +143,25 @@ class HttpCacheConfig:
 
         return policy
 
+    @property
+    def empty_id_search_expiration(self) -> timedelta | None:
+        ttl = self.empty_id_search_ttl
+        if ttl is None:
+            return None
+        duration = parse_date(ttl) if isinstance(ttl, str) else timedelta(seconds=ttl)
+        if duration < timedelta():
+            raise ValueError("http_cache.empty_id_search_ttl must be zero or a positive duration")
+        return duration
+
     def serialize(self):
         policy = self.urls_expire_after.copy()
         for k in (k for k, v in policy.items() if isinstance(v, timedelta)):
             policy[k] = str(policy[k])
 
-        return {
-            "http_cache": {
-                "policy": policy,
-            },
-        }
+        config = {"policy": policy}
+        if self.empty_id_search_ttl is not None:
+            config["empty_id_search_ttl"] = self.empty_id_search_ttl
+        return {"http_cache": config}
 
     def dump(self, print=None):
         """

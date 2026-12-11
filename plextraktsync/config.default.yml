@@ -124,6 +124,10 @@ xbmc-providers:
 # - https://github.com/wroberts/pytimeparse#pytimeparse-time-expression-parser
 #
 # NOTE: If there is more than one match, the first match will be used in the order they are defined
+#  # Maximum cache lifetime for successful Trakt ID searches with no matches.
+#  # Omit this setting to use the normal URL lifetime. Use 0 to expire immediately.
+#  # The override applies when the cache writes or refreshes an entry.
+#  empty_id_search_ttl: 12h
 #  policy:
 #    "*.trakt.tv/users/me": 1d
 #    "*.trakt.tv/users/likes/lists": DO_NOT_CACHE
